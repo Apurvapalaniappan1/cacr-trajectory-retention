@@ -1,0 +1,17 @@
+section,item,count,denominator,denominator_is
+"scene outcome, CACR vs Top-2",OP reference: gain,33,500,scenes with recorded-ego window and CACR available
+"scene outcome, CACR vs Top-2",REC recorded ego: gain,11,500,same scenes
+"scene outcome, CACR vs Top-2",OP reference: tie,467,500,scenes with recorded-ego window and CACR available
+"scene outcome, CACR vs Top-2",REC recorded ego: tie,489,500,same scenes
+"scene outcome, CACR vs Top-2",OP reference: loss,0,500,scenes with recorded-ego window and CACR available
+"scene outcome, CACR vs Top-2",REC recorded ego: loss,0,500,same scenes
+"scene outcome, CACR vs Top-2",scenes unavailable (excluded),0,500,recorded-ego window or CACR unavailable
+transition reference -> recorded,gain->gain,11,500,scenes
+transition reference -> recorded,gain->tie,22,500,scenes
+transition reference -> recorded,gain->loss,0,500,scenes
+transition reference -> recorded,tie->gain,0,500,scenes
+transition reference -> recorded,tie->tie,467,500,scenes
+transition reference -> recorded,tie->loss,0,500,scenes
+transition reference -> recorded,loss->gain,0,500,scenes
+transition reference -> recorded,loss->tie,0,500,scenes
+transition reference -> recorded,loss->loss,0,500,scenes

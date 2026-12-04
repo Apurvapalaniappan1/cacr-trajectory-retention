@@ -1,0 +1,5 @@
+stratum,item,scenes,available_or_yes,unavailable_or_no
+REC,recorded-ego window available,1000,1000,0
+REC,recorded-ego window and CACR available (paired population),1000,1000,0
+REC,focal future available for accuracy,1000,1000,0
+exposure,scenes with an earlier retrospective access (repeat),1000,0,1000

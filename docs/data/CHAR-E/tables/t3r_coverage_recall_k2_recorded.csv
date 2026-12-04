@@ -1,0 +1,8 @@
+stratum,flag,quantity,scenes,scenes_with_flagged_modes,scenes_covered,coverage,flagged_modes,retained_modes,macro_recall,pooled_recall_supporting,note
+OP,"reference flag (ER02-A, strict <5 m)",top2,500,212,166,0.7830188679245284,978,314,0.28891509433962265,0.3210633946830266,selector result by construction
+OP,"reference flag (ER02-A, strict <5 m)",cacr,500,212,199,0.9386792452830188,978,347,0.40369496855345915,0.35480572597137017,selector result by construction
+OP,"reference flag (ER02-A, strict <5 m)",ceiling B: ER02-A count oracle,500,212,212,1.0,978,394,0.5139937106918239,0.40286298568507156,label-informed ceiling under the reference flag; not deployable
+REC,"recorded-ego flag (ER05, strict <5 m)",top2,500,196,152,0.7755102040816326,906,291,0.2869047619047619,0.3211920529801324,same fixed selection
+REC,"recorded-ego flag (ER05, strict <5 m)",cacr,500,196,163,0.8316326530612245,906,302,0.32006802721088434,0.3333333333333333,same fixed selection
+REC,"recorded-ego flag (ER05, strict <5 m)",ceiling A: recorded-ego count oracle,500,196,196,1.0,906,362,0.5096938775510205,0.3995584988962472,label-informed ceiling under the recorded flag; not deployable
+REC,"recorded-ego flag (ER05, strict <5 m)",ER02-A oracle set scored under recorded ego,500,196,179,0.9132653061224489,906,331,0.40552721088435373,0.36534216335540837,"a fixed set chosen under the reference flag, not a ceiling for the recorded flag"

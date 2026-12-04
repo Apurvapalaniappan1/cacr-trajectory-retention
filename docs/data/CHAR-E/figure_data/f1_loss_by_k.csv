@@ -1,0 +1,13 @@
+stratum,definition,K,flagged_modes,retained,recoverable_selection_loss,capacity_loss
+ALT,main|ER04|6s|L03-B,1,844,129,94,621
+ALT,main|ER04|6s|L03-B,2,844,269,133,442
+ALT,main|ER04|6s|L03-B,3,844,404,146,294
+ALT,main|ER04|6s|L03-B,4,844,556,117,171
+ALT,main|ER04|6s|L03-B,5,844,700,71,73
+ALT,main|ER04|6s|L03-B,6,844,844,0,0
+OP,main|ER02-A|3s|L01-C,1,978,157,55,766
+OP,main|ER02-A|3s|L01-C,2,978,314,80,584
+OP,main|ER02-A|3s|L01-C,3,978,472,87,419
+OP,main|ER02-A|3s|L01-C,4,978,630,82,266
+OP,main|ER02-A|3s|L01-C,5,978,809,47,122
+OP,main|ER02-A|3s|L01-C,6,978,978,0,0

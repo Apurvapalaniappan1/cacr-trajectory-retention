@@ -1,0 +1,41 @@
+section,item,count,denominator,denominator_is
+"scene outcome, CACR vs Top-2",OP reference: gain,27,1000,scenes with recorded-ego window and CACR available
+"scene outcome, CACR vs Top-2",REC recorded ego: gain,7,1000,same scenes
+"scene outcome, CACR vs Top-2",OP reference: tie,973,1000,scenes with recorded-ego window and CACR available
+"scene outcome, CACR vs Top-2",REC recorded ego: tie,993,1000,same scenes
+"scene outcome, CACR vs Top-2",OP reference: loss,0,1000,scenes with recorded-ego window and CACR available
+"scene outcome, CACR vs Top-2",REC recorded ego: loss,0,1000,same scenes
+"scene outcome, CACR vs Top-2",scenes unavailable (excluded),0,1000,recorded-ego window or CACR unavailable
+transition reference -> recorded,gain->gain,7,1000,scenes
+transition reference -> recorded,gain->tie,20,1000,scenes
+transition reference -> recorded,gain->loss,0,1000,scenes
+transition reference -> recorded,tie->gain,0,1000,scenes
+transition reference -> recorded,tie->tie,973,1000,scenes
+transition reference -> recorded,tie->loss,0,1000,scenes
+transition reference -> recorded,loss->gain,0,1000,scenes
+transition reference -> recorded,loss->tie,0,1000,scenes
+transition reference -> recorded,loss->loss,0,1000,scenes
+"retained flagged modes, CACR vs Top-2",OP reference: modes gained,27,1000,modes
+"retained flagged modes, CACR vs Top-2",OP reference: modes lost,0,1000,modes
+"retained flagged modes, CACR vs Top-2",REC recorded ego: modes gained,7,1000,modes
+"retained flagged modes, CACR vs Top-2",REC recorded ego: modes lost,0,1000,modes
+rescue persistence,scenes where CACR rescued a mode under the reference,27,1000,scenes
+rescue persistence,rescued mode still flagged under recorded ego,10,27,rescued scenes (persistence rate denominator)
+rescue persistence,rescued mode not flagged under recorded ego,17,27,rescued scenes
+dropped Top-2 modes,scenes where CACR dropped a Top-2 mode,27,1000,scenes
+dropped Top-2 modes,dropped modes flagged under recorded ego,3,27,dropped Top-2 modes
+dropped Top-2 modes,scenes where a dropped mode was flagged under recorded ego,3,27,scenes with a dropped mode
+mode-level flag agreement,both,612,6000,modes (6 per scene)
+mode-level flag agreement,neither,5235,6000,modes (6 per scene)
+mode-level flag agreement,recorded_only,46,6000,modes (6 per scene)
+mode-level flag agreement,reference_only,107,6000,modes (6 per scene)
+flag-set agreement,scenes with identical reference and recorded flag sets,932,1000,scenes
+loss under recorded ego (K=2),capacity loss,389,658,recorded-ego flagged modes
+loss under recorded ego (K=2),Top-2 recoverable selection loss,55,658,recorded-ego flagged modes
+loss under recorded ego (K=2),CACR recoverable selection loss,48,658,recorded-ego flagged modes
+exposure split (descriptive),repeat-exposed: scenes,0,1000,scenes
+exposure split (descriptive),repeat-exposed: OP gain scenes,0,0,scenes
+exposure split (descriptive),repeat-exposed: REC gain scenes,0,0,scenes
+exposure split (descriptive),not previously exposed: scenes,1000,1000,scenes
+exposure split (descriptive),not previously exposed: OP gain scenes,27,1000,scenes
+exposure split (descriptive),not previously exposed: REC gain scenes,7,1000,scenes

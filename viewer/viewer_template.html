@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CACR interactive demo: Top-2 vs CACR (synthetic scene)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --kept:#0072B2; --drop:#D55E00; --add:#009E73; --other:#8c8c8c; --ink:#1d1d1d; --mute:#5f5f5f; --line:#d9d9d9; --focal:#CC79A7; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "DejaVu Sans", sans-serif; color:var(--ink); background:#f6f6f4; }
+  header { padding:14px 20px 8px; }
+  h1 { font-size:18px; margin:0 0 2px; }
+  .sub { color:var(--mute); font-size:12.5px; }
+  main { display:flex; flex-wrap:wrap; gap:16px; padding:8px 20px 24px; align-items:flex-start; }
+  .left { flex:0 0 auto; width:900px; max-width:100%; }
+  .right { flex:1 1 520px; min-width:430px; max-width:760px; }
+  .tw { overflow-x:auto; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:6px; padding:10px 12px; margin-bottom:12px; }
+  .card h2 { font-size:13px; margin:0 0 6px; text-transform:none; }
+  canvas { display:block; background:#fff; border:1px solid var(--line); border-radius:6px; max-width:100%; }
+  .controls { display:flex; flex-wrap:wrap; gap:10px 16px; align-items:center; margin:10px 0 4px; }
+  button { font:inherit; padding:5px 12px; border:1px solid #888; background:#fff; border-radius:5px; cursor:pointer; min-width:78px; }
+  button:hover { background:#f0f0f0; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline:3px solid #7aa7ff; outline-offset:1px; }
+  .seg label { display:inline-block; padding:5px 10px; border:1px solid #888; margin-left:-1px; cursor:pointer; background:#fff; }
+  .seg label:first-child { border-radius:5px 0 0 5px; margin-left:0; } .seg label:last-child { border-radius:0 5px 5px 0; }
+  .seg input { position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; } .seg input:checked + span { font-weight:700; }
+  .seg label:has(input:checked) { background:#1d1d1d; color:#fff; } .seg label:has(input:focus-visible) { outline:3px solid #7aa7ff; }
+  .timeline { position:relative; margin:6px 0 0; width:100%; padding-top:22px; }
+  .timeline .win { position:absolute; left:7px; top:0; height:20px; width:calc((100% - 14px) / 2); background:rgba(0,114,178,.16); border:1px solid rgba(0,114,178,.5); border-radius:3px; pointer-events:none; }
+  .timeline .win span { position:absolute; left:6px; top:2px; font-size:11px; color:#0b4f78; white-space:nowrap; }
+  .timeline input[type=range] { position:relative; width:100%; margin:0; height:26px; background:transparent; }
+  .ticks { display:flex; justify-content:space-between; font-size:11px; color:var(--mute); padding:0 7px; }
+  #t-readout { font-variant-numeric:tabular-nums; font-weight:700; min-width:5.2em; display:inline-block; }
+  table { border-collapse:collapse; width:100%; font-size:12.5px; font-variant-numeric:tabular-nums; }
+  th, td { padding:3px 5px; text-align:right; border-bottom:1px solid #eee; white-space:nowrap; }
+  th { color:var(--mute); font-weight:600; font-size:11.5px; } th:first-child, td:first-child, th:nth-child(2), td:nth-child(2) { text-align:left; }
+  tr.kept td:nth-child(2) { border-left:5px solid var(--kept); } tr.drop td:nth-child(2) { border-left:5px solid var(--drop); }
+  tr.add td:nth-child(2) { border-left:5px solid var(--add); } tr.other td:nth-child(2) { border-left:5px solid #ddd; }
+  tr.hidden-mode { opacity:.45; }
+  .tag { font-size:10.5px; font-weight:700; padding:1px 5px; border-radius:3px; color:#fff; }
+  .tag.kept { background:var(--kept);} .tag.drop { background:var(--drop);} .tag.add { background:var(--add);}
+  .flag { font-weight:700; } .flag.yes { color:#a33a00; }
+  .swap { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; }
+  .chip { padding:4px 9px; border-radius:14px; color:#fff; font-weight:600; }
+  .chip.kept { background:var(--kept);} .chip.drop { background:var(--drop);} .chip.add { background:var(--add);}
+  .arrow { font-size:18px; color:var(--mute); }
+  .rec { background:#fbf7ec; border:2px solid #b68a1e; }
+  .rec h2 { color:#6b5110; }
+  .note { color:var(--mute); font-size:12px; margin:6px 0 0; }
+  .kv { display:grid; grid-template-columns:auto 1fr; gap:2px 12px; font-size:12.5px; margin-top:6px; }
+  .kv b { font-weight:600; color:var(--mute); }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:12px; color:var(--mute); margin-top:6px; }
+  .legend i { display:inline-block; width:22px; height:0; border-top:3px solid; vertical-align:middle; margin-right:5px; }
+  .sr { position:absolute; left:-9999px; }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="page-title"></h1>
+  <div class="sub" id="page-sub"></div>
+</header>
+<main>
+  <section class="left" aria-label="Scene viewer">
+    <canvas id="cv" role="img" aria-label="Bird's-eye view of the AV, the focal agent and the six forecast modes"></canvas>
+    <div class="legend" id="legend"></div>
+    <div class="card" style="margin-top:10px">
+      <div class="controls">
+        <button id="btn-play" type="button" aria-pressed="false">Play</button>
+        <button id="btn-reset" type="button">Reset</button>
+        <label>Speed <select id="speed"><option value="0.25">0.25x</option><option value="0.5">0.5x</option><option value="1" selected>1x</option><option value="2">2x</option></select></label>
+        <span class="seg" role="radiogroup" aria-label="View">
+          <label><input type="radio" name="view" id="view-all" value="all" checked><span>All six forecasts</span></label><label><input type="radio" name="view" id="view-top2" value="top2"><span>Top-2</span></label><label><input type="radio" name="view" id="view-cacr" value="cacr"><span>CACR</span></label>
+        </span>
+        <label><input type="checkbox" id="chk-full"> full-precision numbers</label>
+      </div>
+      <div class="controls" style="margin-top:2px">
+        <label for="t-slider">Time since the present (t=0 is timestep 49)&nbsp;</label><span id="t-readout">0.0 s</span>
+      </div>
+      <div class="timeline">
+        <div class="win"><span>CACR window 0&ndash;3 s</span></div>
+        <input type="range" id="t-slider" min="0" max="60" step="1" value="0" aria-label="Time in seconds, 0 to 6">
+        <div class="ticks"><span>0</span><span>1</span><span>2</span><span>3 s</span><span>4</span><span>5</span><span>6 s</span></div>
+      </div>
+      <div class="note">Keys: Space play/pause, &larr; &rarr; step 0.1 s, 1/2/3 select view, Home resets. Page can be opened with <code>#t=3.0&amp;view=all</code>.</div>
+    </div>
+  </section>
+  <section class="right" aria-label="Readouts">
+    <div class="card">
+      <h2>Selection: Top-2 (confidence only) vs CACR</h2>
+      <div class="swap" id="swap"></div>
+      <div class="kv" id="mass"></div>
+    </div>
+    <div class="card">
+      <h2>Operating reference (what CACR uses): observed-only constant-velocity ego reference, first 3 s</h2>
+      <div class="tw"><table id="tbl-op" aria-label="Operating-reference distances per mode"></table></div>
+      <div class="note" id="gate-note"></div>
+      <div class="note" id="late-note"></div>
+      <div class="note">Distance = centre-to-centre to the operating reference; flag = min distance &lt; 5 m (strict) within 0&ndash;3 s. Computed by the selector from the forecast and the observed ego history.</div>
+    </div>
+    <div class="card rec" id="rec-card">
+      <h2>SAVED READOUT, separate from the selector: recorded-ego reassessment (retrospective)</h2>
+      <div class="tw"><table id="tbl-rec" aria-label="Recorded-ego saved reassessment per mode"></table></div>
+      <div class="kv" id="rec-kv"></div>
+      <div class="note">Loaded from a saved retrospective evaluation file; not recomputed here and never an input to the selection. Window: timesteps <span id="rec-win"></span>, strict d &lt; 5 m. The recorded-ego path is not stored, so it is not drawn. These distances are separate quantities from the operating-reference distances above.</div>
+    </div>
+    <div class="card"><h2>About this scene</h2><div class="note" id="prov" style="margin:0"></div></div>
+  </section>
+</main>
+<div id="status" class="sr" aria-live="polite" data-idx="0" data-view="all" data-playing="false">t=0.0 s</div>
+<script id="demo-data" type="application/json">/*__DATA__*/</script>
+<script>
+"use strict";
+const D = JSON.parse(document.getElementById("demo-data").textContent);
+const M = D.modes, NW = D.n_win, DT = D.dt, NST = 60;
+const COL = { kept:"#0072B2", drop:"#D55E00", add:"#009E73", other:"#8c8c8c", ink:"#1d1d1d", focal:"#CC79A7" };
+const keptIds = D.cacr.filter(k => D.top2.includes(k)), addedIds = D.cacr.filter(k => !D.top2.includes(k)), dropIds = D.top2.filter(k => !D.cacr.includes(k));
+const role = k => keptIds.includes(k) ? "kept" : dropIds.includes(k) ? "drop" : addedIds.includes(k) ? "add" : "other";
+const $ = id => document.getElementById(id);
+const S = { idx:0, view:"all", playing:false, speed:1, full:false };
+
+// ---------- fixed geometry: one scale for the whole session
+const V = D.view, CW = 900;
+const SCALE = Math.min(CW / (V.xmax - V.xmin), 640 / (V.ymax - V.ymin));
+const CWpx = Math.round((V.xmax - V.xmin) * SCALE), CHpx = Math.round((V.ymax - V.ymin) * SCALE);
+const cv = $("cv"), ctx = cv.getContext("2d"), DPR = window.devicePixelRatio || 1;
+cv.width = CWpx * DPR; cv.height = CHpx * DPR; cv.style.width = CWpx + "px"; cv.style.height = CHpx + "px";
+const X = x => (x - V.xmin) * SCALE, Y = y => CHpx - (y - V.ymin) * SCALE;
+
+// ---------- number formatting
+const f2 = x => x.toFixed(2), f3 = x => x.toFixed(3), f4 = x => x.toFixed(4);
+const num = (x, d) => S.full ? String(x) : x.toFixed(d);
+
+// ---------- path helpers (index 0 = present, index k = k*0.1 s; forecast point k-1 is row k-1)
+const startPt = D.start;
+const REF_STATIC = Math.max(...D.ref.map(p => Math.hypot(p[0], p[1]))) < 0.01;   // AV stationary: the constant-velocity reference does not move
+const modePt = (k, i) => i === 0 ? startPt : M[k].traj[i - 1];
+const refPt = i => i === 0 ? [0, 0] : D.ref[i - 1];
+
+function strokePath(pts, upto, style, width, dash, alpha) {
+  ctx.save(); ctx.beginPath();
+  for (let i = 0; i <= upto; i++) { const p = pts(i); i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); }
+  ctx.strokeStyle = style; ctx.lineWidth = width; ctx.globalAlpha = alpha; ctx.setLineDash(dash || []); ctx.lineJoin = "round"; ctx.stroke(); ctx.restore();
+}
+function strokeRange(pts, a, b, style, width, dash, alpha) {
+  if (b <= a) return; ctx.save(); ctx.beginPath();
+  for (let i = a; i <= b; i++) { const p = pts(i); i === a ? ctx.moveTo(X(p[0]), Y(p[1])) : ctx.lineTo(X(p[0]), Y(p[1])); }
+  ctx.strokeStyle = style; ctx.lineWidth = width; ctx.globalAlpha = alpha; ctx.setLineDash(dash || []); ctx.lineJoin = "round"; ctx.stroke(); ctx.restore();
+}
+function marker(shape, x, y, r, color, filled) {
+  ctx.save(); ctx.beginPath();
+  if (shape === "sq") ctx.rect(x - r, y - r, 2 * r, 2 * r);
+  else if (shape === "dia") { ctx.moveTo(x, y - r * 1.3); ctx.lineTo(x + r * 1.3, y); ctx.lineTo(x, y + r * 1.3); ctx.lineTo(x - r * 1.3, y); ctx.closePath(); }
+  else ctx.arc(x, y, r, 0, 7);
+  ctx.fillStyle = color; ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5;
+  if (filled) { ctx.fill(); } ctx.stroke(); if (!filled) { ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.stroke(); } ctx.restore();
+}
+function halo(text, x, y, color, bold, size) {
+  ctx.save(); ctx.font = (bold ? "700 " : "500 ") + (size || 12) + "px system-ui, sans-serif"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(255,255,255,.92)"; ctx.lineJoin = "round";
+  ctx.strokeText(text, x, y); ctx.fillStyle = color; ctx.fillText(text, x, y); ctx.restore();
+}
+
+// ---------- which modes are drawn how, per view
+function plan() {
+  const full = [], ghost = [];
+  if (S.view === "all") { for (let k = 0; k < 6; k++) full.push(k); }
+  else if (S.view === "top2") { D.top2.forEach(k => full.push(k)); addedIds.forEach(k => ghost.push(k)); }
+  else { D.cacr.forEach(k => full.push(k)); dropIds.forEach(k => ghost.push(k)); }
+  return { full, ghost };
+}
+const SUFFIX = {
+  all:  { kept:"kept by both", drop:"Top-2 only: dropped by CACR", add:"CACR adds (rescue)", other:"" },
+  top2: { kept:"Top-2, kept by CACR", drop:"Top-2, dropped by CACR", add:"", other:"" },
+  cacr: { kept:"CACR: stays", add:"CACR: added (rescue)", drop:"", other:"" },
+};
+
+function draw() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, CWpx, CHpx);
+  // grid every 10 m + labels every 20 m
+  ctx.save(); ctx.lineWidth = 1; ctx.strokeStyle = "#f0f0f0"; ctx.font = "10px system-ui"; ctx.fillStyle = "#9a9a9a";
+  for (let gx = Math.ceil(V.xmin / 10) * 10; gx <= V.xmax; gx += 10) { ctx.beginPath(); ctx.moveTo(X(gx), 0); ctx.lineTo(X(gx), CHpx); ctx.stroke(); if (gx % 20 === 0) ctx.fillText(gx + " m", X(gx) + 2, CHpx - 3); }
+  for (let gy = Math.ceil(V.ymin / 10) * 10; gy <= V.ymax; gy += 10) { ctx.beginPath(); ctx.moveTo(0, Y(gy)); ctx.lineTo(CWpx, Y(gy)); ctx.stroke(); if (gy % 20 === 0) ctx.fillText(gy + " m", 3, Y(gy) - 2); }
+  ctx.restore();
+  // static map
+  D.lanes.forEach(L => { ctx.beginPath(); L.pts.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])));
+    ctx.strokeStyle = L.inter ? "#cfd8e3" : "#d0d0d0"; ctx.lineWidth = L.inter ? 2 : 1.2; ctx.stroke(); });
+  // other observed agents (context only)
+  D.others.forEach(a => { ctx.beginPath(); let st = false; a.pts.forEach(p => { if (!p) { st = false; return; } st ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1])); st = true; });
+    ctx.strokeStyle = "rgba(120,120,120,.45)"; ctx.lineWidth = 1; ctx.stroke(); const l = a.pts[a.pts.length - 1]; if (l) { ctx.fillStyle = "rgba(120,120,120,.6)"; ctx.fillRect(X(l[0]) - 2, Y(l[1]) - 2, 4, 4); } });
+
+  const i = S.idx, inWin = i <= NW;
+  // operating reference: full faint path, window band, travelled part
+  strokePath(refPt, NST, "#555", 1.4, [2, 4], 0.5);
+  strokeRange(refPt, 0, NW, "#0072B2", 10, [], 0.14);
+  strokePath(refPt, i, COL.ink, 2.2, [], 1);
+  // 5 m proximity circle around the reference's current position
+  if (i >= 1) { const r = refPt(i); ctx.save(); ctx.beginPath(); ctx.arc(X(r[0]), Y(r[1]), 5 * SCALE, 0, 7);
+    ctx.fillStyle = inWin ? "rgba(0,114,178,.06)" : "rgba(0,0,0,.02)"; ctx.fill(); ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6; ctx.strokeStyle = inWin ? "#1d1d1d" : "rgba(80,80,80,.35)"; ctx.stroke(); ctx.restore();
+    halo("5 m", X(r[0]) + 5 * SCALE * 0.72 + 3, Y(r[1]) - 5 * SCALE * 0.72, inWin ? "#1d1d1d" : "#8a8a8a", false, 11); }
+  // observed histories
+  strokePath(j => D.ego_hist[j], 49, COL.ink, 3, [], 1);
+  strokePath(j => D.focal_hist[j], 49, COL.focal, 3, [], 1);
+  // modes
+  const { full, ghost } = plan(), labels = [];
+  ghost.forEach(k => { strokePath(j => modePt(k, j), NST, COL[role(k)], 2, [7, 5], 0.45);
+    const p = modePt(k, i); marker("c", X(p[0]), Y(p[1]), 5, COL[role(k)], false);
+    labels.push({ mk: [X(p[0]), Y(p[1])], x: X(p[0]) + 9, y: Y(p[1]), text: "m" + k + " · " + f3(M[k].p) + " (" + (S.view === "top2" ? "CACR adds" : "CACR drops") + ")", color: COL[role(k)], bold: false }); });
+  const order = full.slice().sort((a, b) => (role(a) === "other" ? 0 : 1) - (role(b) === "other" ? 0 : 1));
+  order.forEach(k => {
+    const ro = role(k), c = COL[ro], dash = ro === "drop" ? [9, 5] : [], w = ro === "other" ? 1.8 : 3.6;
+    strokePath(j => modePt(k, j), NST, c, w * 0.7, [2, 3], ro === "other" ? 0.25 : 0.32);                // full path, faint
+    strokeRange(j => modePt(k, j), Math.min(i, NW), Math.min(i, NW), c, w, dash, 1);
+    strokeRange(j => modePt(k, j), 0, Math.min(i, NW), c, w, dash, ro === "other" ? 0.7 : 1);          // inside 3 s window: bold
+    strokeRange(j => modePt(k, j), NW, Math.max(i, NW), c, w * 0.55, dash, 0.6);                        // after the window: thinner
+    const tS = Math.round(M[k].t3 / DT);                                                                   // closest approach in the window
+    if (i >= tS && tS >= 1) { const q = modePt(k, tS); ctx.save(); ctx.beginPath(); ctx.arc(X(q[0]), Y(q[1]), 8, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = c; ctx.stroke(); ctx.restore(); }
+    const p = modePt(k, i), sh = ro === "kept" ? "c" : ro === "drop" ? "sq" : ro === "add" ? "dia" : "c";
+    marker(sh, X(p[0]), Y(p[1]), ro === "other" ? 4 : 6, c, true);
+    if (i >= 1) { const r = refPt(i), d = M[k].dist[i - 1];                                                   // current separation line
+      if (ro !== "other") { ctx.save(); ctx.beginPath(); ctx.moveTo(X(r[0]), Y(r[1])); ctx.lineTo(X(p[0]), Y(p[1])); ctx.strokeStyle = c; ctx.globalAlpha = 0.55; ctx.lineWidth = 1.3; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.restore(); } }
+    const suf = SUFFIX[S.view][ro];
+    labels.push({ mk: [X(p[0]), Y(p[1])], x: X(p[0]) + 10, y: Y(p[1]), text: "m" + k + " · p=" + f3(M[k].p) + (suf ? " · " + suf : ""), color: c, bold: ro !== "other" });
+  });
+  // reference marker + observed-agent markers
+  const r = refPt(i); marker("sq", X(r[0]), Y(r[1]), 5, COL.ink, true);
+  if (!REF_STATIC) labels.push({ mk: [X(r[0]), Y(r[1])], x: X(r[0]) - 6, y: Y(r[1]) + 22, text: "ego reference" + (i ? " @ " + (i * DT).toFixed(1) + " s" : ""), color: COL.ink, bold: true, right: true });
+  marker("c", X(startPt[0]), Y(startPt[1]), 6, COL.focal, true);
+  halo("focal agent, t=0", X(startPt[0]) - 8, Y(startPt[1]) + 18, "#8a3f6c", true, 11);
+  let a_callout = null;
+  if (full.some(k => role(k) === "add") && i >= 30) { const a = addedIds[0]; a_callout = { text: "m" + a + " closest in window: " + num(M[a].dmin3, 2) + " m @ " + M[a].t3.toFixed(1) + " s", color: COL.add, bold: true }; }
+  // label rail (top right) with leader lines, ordered so that leaders do not cross
+  const rail = labels.filter(l => l.mk).sort((a, b) => a.mk[0] - b.mk[0]);
+  if (a_callout) rail.push(a_callout);
+  ctx.font = "700 12px system-ui, sans-serif"; const RW = Math.ceil(Math.max(...rail.map(l => ctx.measureText(l.text).width))) + 18, RH = 17 * rail.length + 8, RX = CWpx - RW - 8, RY = 44;
+  ctx.save(); ctx.fillStyle = "rgba(255,255,255,.93)"; ctx.strokeStyle = "#cfcfcf"; ctx.lineWidth = 1; ctx.fillRect(RX, RY, RW, RH); ctx.strokeRect(RX, RY, RW, RH); ctx.restore();
+  rail.forEach((l, n) => { const ly = RY + 15 + 17 * n;
+    if (l.mk) { ctx.save(); ctx.beginPath(); ctx.moveTo(RX, ly - 4); ctx.lineTo(l.mk[0], l.mk[1]); ctx.strokeStyle = l.color; ctx.globalAlpha = 0.55; ctx.lineWidth = 1; ctx.stroke(); ctx.restore(); }
+    ctx.save(); ctx.fillStyle = l.color; ctx.fillRect(RX + 5, ly - 9, 4, 12); ctx.restore();
+    ctx.font = (l.bold ? "700 " : "500 ") + "12px system-ui, sans-serif"; ctx.fillStyle = l.color; ctx.fillText(l.text, RX + 13, ly); });
+  { const t = REF_STATIC ? "AV (ego), stationary: the operating reference stays at this point" : "AV (ego), t=0"; ctx.save(); ctx.font = "700 11px system-ui"; const tw = ctx.measureText(t).width; ctx.restore();
+    const ax = Math.max(4, Math.min(CWpx - tw - 4, X(0) - tw / 2)); halo(t, ax, Y(0) - 5 * SCALE - 8, COL.ink, true, 11); }
+  // scale bar + window badge
+  ctx.save(); ctx.fillStyle = "#222"; ctx.fillRect(14, CHpx - 28, 10 * SCALE, 4); ctx.restore(); halo("10 m", 14 + 10 * SCALE + 6, CHpx - 23, "#222", true, 11);
+  ctx.save(); ctx.font = "700 13px system-ui"; const badge = inWin ? "t = " + (i * DT).toFixed(1) + " s   inside CACR 3 s window" : "t = " + (i * DT).toFixed(1) + " s   after the CACR window (not used by the selector)";
+  const bw = ctx.measureText(badge).width + 16; ctx.fillStyle = inWin ? "rgba(0,114,178,.14)" : "rgba(0,0,0,.07)"; ctx.fillRect(10, 10, bw, 26); ctx.fillStyle = inWin ? "#0b4f78" : "#555"; ctx.fillText(badge, 18, 28); ctx.restore();
+  // DOM readouts
+  $("t-readout").textContent = (i * DT).toFixed(1) + " s"; $("t-slider").value = i;
+  const st = $("status"); st.dataset.idx = i; st.dataset.scale = SCALE; st.dataset.view = S.view; st.dataset.playing = S.playing; st.textContent = "t=" + (i * DT).toFixed(1) + " s, view " + S.view;
+  renderTables(plan());
+}
+
+// ---------- tables and text
+function renderTables(pl) {
+  const shown = new Set(pl.full), ghost = new Set(pl.ghost), rank = M.slice().sort((a, b) => a.rank - b.rank);
+  let h = "<tr><th>#</th><th>Mode</th><th>Conf</th><th>min d &le;3 s (m)</th><th>t* (s)</th><th>Flag</th><th>Top-2</th><th>CACR</th><th>d(t) (m)</th></tr>";
+  rank.forEach(m => { const ro = role(m.id), tag = ro === "kept" ? '<span class="tag kept">STAYS</span>' : ro === "drop" ? '<span class="tag drop">DROPPED</span>' : ro === "add" ? '<span class="tag add">ADDED</span>' : "";
+    const cur = S.idx ? num(m.dist[S.idx - 1], 2) : "-";
+    h += `<tr class="${ro}${shown.has(m.id) || ghost.has(m.id) ? "" : " hidden-mode"}"><td>${m.rank}</td><td>m${m.id} ${tag}</td><td>${S.full ? m.p : f4(m.p)}</td><td>${S.full ? m.dmin3 : f2(m.dmin3)}</td><td>${m.t3.toFixed(1)}</td>` +
+         `<td class="flag ${m.flag3 ? "yes" : ""}">${m.flag3 ? "YES" : "no"}</td><td>${D.top2.includes(m.id) ? "keep" : "-"}</td><td>${D.cacr.includes(m.id) ? "keep" : "-"}</td><td>${cur}</td></tr>`; });
+  $("tbl-op").innerHTML = h;
+  if (!D.recorded) return;
+  const R = D.recorded; let r = "<tr><th>Mode</th><th>Recorded-ego min d (m)</th><th>Flag &lt;5 m</th><th>vs operating (m)</th></tr>";
+  rank.forEach(m => { const v = R.min_distance_m[m.id], fl = R.flagged[m.id], ro = role(m.id); const df = Math.abs(v - m.dmin3);
+    r += `<tr class="${ro}"><td>m${m.id}</td><td>${S.full ? v : f2(v)}</td><td class="flag ${fl ? "yes" : ""}">${fl ? "YES" : "no"}</td><td>${df.toExponential(1)}</td></tr>`; });
+  $("tbl-rec").innerHTML = r;
+}
+function renderStatic() {
+  $("page-title").textContent = D.title; $("page-sub").textContent = D.subtitle; document.title = D.title;
+  $("rec-card").style.display = D.recorded ? "" : "none";
+  const k = (id, c) => `<span class="chip ${c}">m${id} (p=${f3(M[id].p)})</span>`;
+  $("swap").innerHTML = keptIds.map(i => k(i, "kept") + " stays").join(" ") + ' <span class="arrow">|</span> ' + dropIds.map(i => k(i, "drop")).join("") + ' gives way <span class="arrow">&rarr;</span> ' + addedIds.map(i => k(i, "add")).join("") + " enters (rescue)";
+  $("mass").innerHTML = `<b>Top-2 (confidence only)</b><span>${D.top2.map(i => "m" + i).join(" + ")} = ${f4(D.mass_top2)}</span>` +
+    `<b>CACR</b><span>${D.cacr.map(i => "m" + i).join(" + ")} = ${f4(D.mass_cacr)}</span>` +
+    `<b>Confidence mass given up</b><span>${S.full ? D.delta_p : f4(D.delta_p)} (${(100 * D.delta_p).toFixed(1)} % of total mass; confidences not renormalised)</span>`;
+  const a = addedIds[0], an = D.anchor; $("gate-note").textContent = a === undefined ? "" :
+    `Confidence gate for the rescued mode: p(m${a}) = ${f4(M[a].p)} >= alpha x p(anchor m${an}) = ${D.params.alpha} x ${f4(M[an].p)} = ${f4(D.params.alpha * M[an].p)}. Rescue only applies when both Top-2 modes are unflagged and a lower-ranked flagged mode passes this gate.`;
+  const late = M.filter(m => Math.min(...m.dist.slice(NW)) < D.params.delta_m && !m.flag3).map(m => "m" + m.id + " (" + f2(Math.min(...m.dist.slice(NW))) + " m)");
+  $("late-note").textContent = "After the 3 s window (3.1\u20136.0 s), not used by the original 3 s rule: " + (late.length ? late.join(", ") + " come within 5 m of the operating reference." : "no unflagged mode comes within 5 m.") + (REF_STATIC ? " The AV is stationary in the observed history, so the reference does not move." : "");
+  if (D.recorded) {
+  const R = D.recorded;
+  $("rec-win").textContent = R.window.first_timestep + "–" + R.window.last_timestep + " (0.1–3.0 s after the present)";
+  $("rec-kv").innerHTML = `<b>Outcome (recorded ego)</b><span>${R.outcome_rec} (reference: ${R.outcome_ref})</span>` +
+    `<b>Conflict modes retained</b><span>Top-2: ${R.r_rec_top2}, CACR: ${R.r_rec_cacr}</span>` +
+    `<b>Rescued m${R.rescued_mode}</b><span>${R.rescued_mode_flagged_under_recorded ? "flagged" : "not flagged"} under the recorded ego</span>` +
+    `<b>Dropped m${R.dropped_modes[0]}</b><span>${R.dropped_flagged_under_recorded[0] ? "flagged" : "not flagged"} under the recorded ego</span>`;
+  }
+  $("legend").innerHTML = `<span><i style="border-color:${COL.kept}"></i>stays (in Top-2 and CACR)</span><span><i style="border-color:${COL.drop};border-top-style:dashed"></i>Top-2 only, dropped by CACR</span><span><i style="border-color:${COL.add}"></i>added by CACR</span>` +
+    `<span><i style="border-color:${COL.other}"></i>other modes</span><span><i style="border-color:${COL.ink}"></i>AV observed / ego reference</span><span><i style="border-color:${COL.focal}"></i>focal observed</span><span>shaded band = 0&ndash;3 s window; dashed circle = 5 m around the ego reference</span>`;
+  $("prov").textContent = D.provenance_note;
+}
+
+// ---------- controls
+let raf = 0, last = null, acc = 0;
+function setIdx(v) { S.idx = Math.max(0, Math.min(NST, v | 0)); draw(); }
+function setView(v) { S.view = v; $("view-" + v).checked = true; draw(); }
+function setPlaying(p) { S.playing = p; $("btn-play").textContent = p ? "Pause" : "Play"; $("btn-play").setAttribute("aria-pressed", p); last = null; acc = 0; if (p) { if (S.idx >= NST) S.idx = 0; raf = requestAnimationFrame(tick); } else cancelAnimationFrame(raf); draw(); }
+function tick(ts) { if (!S.playing) return; if (last === null) last = ts; acc += (ts - last) * S.speed; last = ts;
+  while (acc >= 100) { acc -= 100; if (S.idx < NST) S.idx++; if (S.idx >= NST) { S.playing = false; $("btn-play").textContent = "Play"; $("btn-play").setAttribute("aria-pressed", false); break; } }
+  draw(); if (S.playing) raf = requestAnimationFrame(tick); }
+$("btn-play").addEventListener("click", () => setPlaying(!S.playing));
+$("btn-reset").addEventListener("click", () => { setPlaying(false); setIdx(0); });
+$("t-slider").addEventListener("input", e => setIdx(+e.target.value));
+$("speed").addEventListener("change", e => { S.speed = +e.target.value; });
+document.querySelectorAll('input[name="view"]').forEach(r => r.addEventListener("change", e => setView(e.target.value)));
+$("chk-full").addEventListener("change", e => { S.full = e.target.checked; renderStatic(); draw(); });
+document.addEventListener("keydown", e => { if (e.target.tagName === "SELECT") return;
+  if (e.code === "Space" && e.target.tagName !== "BUTTON") { e.preventDefault(); setPlaying(!S.playing); }
+  else if (e.key === "ArrowRight" && e.target.id !== "t-slider") setIdx(S.idx + 1); else if (e.key === "ArrowLeft" && e.target.id !== "t-slider") setIdx(S.idx - 1);
+  else if (e.key === "1") setView("all"); else if (e.key === "2") setView("top2"); else if (e.key === "3") setView("cacr"); else if (e.key === "Home") { setPlaying(false); setIdx(0); } });
+
+// optional initial state from the URL hash, e.g. #t=3.0&view=cacr&full=1
+(function () { const q = new URLSearchParams(location.hash.slice(1)); if (q.has("view") && ["all", "top2", "cacr"].includes(q.get("view"))) { S.view = q.get("view"); $("view-" + S.view).checked = true; }
+  if (q.has("t")) S.idx = Math.max(0, Math.min(NST, Math.round(parseFloat(q.get("t")) / DT))); if (q.get("full") === "1") { S.full = true; $("chk-full").checked = true; } })();
+renderStatic(); draw();
+</script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+# Runtime dependencies of the quick start and the viewer builder.
+# pyarrow is needed only because the vendored selector imports a module that reads Argoverse 2 parquet files; the quick start never opens one.
+numpy>=1.26
+matplotlib>=3.8
+pyarrow>=15

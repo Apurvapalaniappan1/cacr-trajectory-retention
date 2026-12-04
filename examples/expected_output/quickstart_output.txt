@@ -1,0 +1,17 @@
+SYNTHETIC EXAMPLE (invented numbers, no real data)
+CACR parameters: horizon 3.0 s, window 0.5 s, delta 5.0 m (strict <), alpha 0.1, M=6, K=2
+
+mode  confidence  rank  min distance (m)  closest at (s)  flagged  Top-2  CACR
+  0      0.080      5          4.80            3.0        yes    -      keep
+  1      0.170      4         10.52            3.0        no     -      -
+  2      0.270      1          8.31            3.0        no     keep   keep
+  3      0.240      2          6.77            3.0        no     keep   -
+  4      0.060      6         11.95            3.0        no     -      -
+  5      0.180      3          6.20            3.0        no     -      -
+
+Top-2 (confidence only): [2, 3]
+CACR                   : [2, 0]   rescued = True
+mode 2 stays; mode 3 is replaced by mode 0
+confidence mass given up: 0.1600 (Top-2 mass 0.5100 -> CACR mass 0.3500)
+
+checks passed; plot written to quickstart_out/quickstart_plot.png

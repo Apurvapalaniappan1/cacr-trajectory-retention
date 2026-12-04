@@ -1,0 +1,5 @@
+quantity,scenes,improved_scenes,unchanged_scenes,worsened_scenes,mean_all_scenes,mean_where_set_changed
+CACR minus Top-2 minADE (m),1000,4,980,16,0.0065767634476845615,0.24358383139572445
+Top-2 minus K=6 full-set minADE (m),1000,,,,0.8742397539946621,
+CACR minus Top-2 minFDE (m),1000,5,984,11,0.00534878385409727,0.19810310570730624
+Top-2 minus K=6 full-set minFDE (m),1000,,,,2.445957224392419,
