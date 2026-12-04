@@ -26,12 +26,16 @@ An interactive viewer shows the idea on a **synthetic scene** (invented numbers,
 <!-- VIDEO PLACEHOLDER. Replace this comment with the short walkthrough video once it has been uploaded and playback
      has been verified on GitHub (see media/README.md). Until then the preview image above links to the local viewer. -->
 
-**[Download the interactive demo](https://github.com/Apurvapalaniappan1/cacr-trajectory-retention/raw/main/viewer/cacr_synthetic_demo.html)** (save the file, then open it in any browser; one self-contained file, no network needed). GitHub shows HTML files as source rather than running them, so do not open the file from the repository page. Alternatives: use **Code → Download ZIP** and open `viewer/cacr_synthetic_demo.html`, or the **Download raw file** button on that file's page. A hosted version (GitHub Pages) will replace this once it is set up.
+**[Open the interactive CACR demo](https://apurvapalaniappan1.github.io/cacr-trajectory-retention/viewer/cacr_synthetic_demo.html#t=3.0&view=all)**
+
+The demo opens at **3.0 s** with **All six forecasts** selected. Follow the steps below to see which trajectory CACR keeps.
+
+[Download the demo for offline use](https://github.com/Apurvapalaniappan1/cacr-trajectory-retention/raw/main/viewer/cacr_synthetic_demo.html)
 
 **Try this:**
 
 1. Start with **All six forecasts**. Press **Play**, or drag the slider, and pause at **3.0 s**, the end of the CACR window. The dashed circle is the 5 m zone around the ego reference. Only mode 0 (green) is inside it.
-2. Select **Top-2**. Modes 2 and 3 are kept, because they are the two most confident. Mode 0 is shown only as a faint ghost.
+2. Select **Top-2**. Modes 2 and 3 are kept, because they are the two most confident. Mode 0 remains visible as a pale green path, but Top‑2 does not keep it.
 3. Select **CACR**. Watch **mode 2 stay** while **mode 0 replaces mode 3**. The selection card shows the price: 0.16 of the confidence mass is given up (Top-2 holds 0.51, CACR 0.35).
 
 Keyboard shortcuts: Space (play/pause), left/right arrows (0.1 s steps), 1/2/3 (views). The viewer is rebuilt from the selector by [`examples/build_synthetic_viewer.py`](examples/build_synthetic_viewer.py).
