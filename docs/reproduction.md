@@ -54,7 +54,7 @@ The rest of this page is the runbook for the **original** CACR study. It is a re
 
 | Mark | Meaning |
 |---|---|
-| **[T]** | Tested from a fresh clone of this repository in a clean virtual environment (no research paths, no existing conda environment), 2026-12-04 |
+| **[T]** | Tested from a fresh clone of this repository in a clean virtual environment (no research paths, no existing conda environment) |
 | **[V]** | Verified by comparison with the research codebase at the pinned revision (file hashes) |
 | **[R]** | Executed in the research checkout and recorded there; **not** re-run from this repository |
 | **[N]** | Not executed, or not repeated |
@@ -63,7 +63,7 @@ The rest of this page is the runbook for the **original** CACR study. It is a re
 |---|---|
 | Quick start: `python examples/synthetic_quickstart.py` runs, checks its result and writes the plot | [T] |
 | Viewer builder: `python examples/build_synthetic_viewer.py` | [T] |
-| Test suite in this repository (`python -m pytest -q`) | [T] (re-run for this update, 2026-12-12; see below) |
+| Test suite in this repository (`python -m pytest -q`) | [T] (re-run for this update,see below) |
 | Vendored selector files are byte-identical to the research codebase at the pinned revision (`VENDORED_SHA256.txt`) | [V] |
 | Stages S0 to S7 below on the 1,134 characterization scenes | [R] |
 | Reproducibility audit (50 checks) and the second-process `--verify` re-derivations of S4, S5 and S7 | [R] |
