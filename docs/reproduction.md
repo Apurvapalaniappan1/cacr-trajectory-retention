@@ -146,7 +146,7 @@ Each stage gets **one** ledger entry: `scripts/t004_stage_ledger.py append --led
 
 The vendored files in `src/thesis_safety/` are the CACR selector and its helpers exactly as used in S5. You can check a result for any single scene without the full pipeline: give `select()` the six ego-frame trajectories, the six confidences and the 50 observed ego positions, and compare with the frozen selection for that scene.
 
-## Checks made for this update (2026-12-12)
+## Checks made for this update
 
 | Check | Result |
 |---|---|
