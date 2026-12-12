@@ -1,6 +1,6 @@
 # Vendored research files
 
-`src/thesis_safety/` holds nine files copied **unchanged** from the research codebase: six for the CACR selector, so the quick start and the viewer run the selector that produced the study results, and three for the crossing-entry experiment. Their SHA-256 hashes are in `VENDORED_SHA256.txt` (check with `sha256sum -c VENDORED_SHA256.txt`). The six CACR files are identical at the pinned execution revision `03fdb2f6a55c5099781af18f3140a6778cb5b3bd` and at the later commits. The three `entry_*.py` files are identical to the research checkout at commit `598fe02` ("Entry-probability study: protocol v4, config, decisions, pipeline and tests"), the commit that added them, and were byte-compared with the working tree on 2026-12-12.
+`src/thesis_safety/` holds nine files copied **unchanged** from the research codebase: six for the CACR selector, so the quick start and the viewer run the selector that produced the study results, and three for the crossing-entry experiment. Their SHA-256 hashes are in `VENDORED_SHA256.txt` (check with `sha256sum -c VENDORED_SHA256.txt`). The six CACR files are identical at the pinned execution revision `03fdb2f6a55c5099781af18f3140a6778cb5b3bd` and at the later commits. The three `entry_*.py` files are identical to the research checkout at commit `598fe02` ("Entry-probability study: protocol v4, config, decisions, pipeline and tests"), the commit that added them, and were byte-compared with the working tree.
 
 | File | Role |
 |---|---|
