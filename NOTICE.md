@@ -48,8 +48,8 @@ The [MIT License](LICENSE) (Copyright (c) 2026 Apurva Palaniappan) applies **onl
 
 | Material | Terms |
 |---|---|
-| Own code: `examples/`, `tests/`, `viewer/` (template, builder and the generated synthetic demo), and the vendored selector files in `src/thesis_safety/` (own research code, byte-identical; see `VENDORED.md`) | MIT, see `LICENSE` |
-| Text: README, `docs/*.md`, `NOTICE.md`, `media/README.md` | not covered by the MIT grant; no separate prose licence has been chosen yet |
+| Own code: `examples/`, `tests/`, `viewer/` (template, builder and the generated synthetic demo), and the vendored research files in `src/thesis_safety/` (own research code, byte-identical; see `VENDORED.md`) | MIT, see `LICENSE` |
+| Text: README, `docs/*.md`, `NOTICE.md` | not covered by the MIT grant; no separate prose licence has been chosen yet |
 | Aggregate figures and tables derived from Argoverse 2 (`docs/assets/results/`, `docs/data/`) | **not MIT.** Derived from CC BY-NC-SA 4.0 material: keep the attribution above and treat them as non-commercial, share-alike unless the maintainer's review concludes otherwise |
 | Upstream model code and weights | not included; MIT (code, text reproduced above) and the upstream non-commercial weights terms, as stated above |
 | Argoverse 2 data | not included; CC BY-NC-SA 4.0, © Argo AI, LLC |

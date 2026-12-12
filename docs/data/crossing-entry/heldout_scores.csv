@@ -1,0 +1,7 @@
+model,description,brier,log_loss,auroc,average_precision
+B,"observed motion (distance, approach speed, time to zone)",0.0939,0.303,0.934,0.868
+B2,"observed motion, two inputs",0.0955,0.308,0.939,0.867
+M1,raw entry mass (unfitted),0.0526,0.257,0.979,0.936
+M2,mass-only calibration,0.0560,0.195,0.979,0.940
+M3,four-feature model,0.0588,0.204,0.971,0.884
+prevalence,constant prevalence,0.2162,0.624,0.500,0.312

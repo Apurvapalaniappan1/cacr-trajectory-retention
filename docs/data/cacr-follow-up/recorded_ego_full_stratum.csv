@@ -1,0 +1,5 @@
+stratum,subset,scenes,recorded_ego_net_gain,recorded_ego_net_tie,recorded_ego_net_loss,net_gain_rate,net_gain_rate_ci95,operating_ref_gain_by_construction,operating_ref_tie,operating_ref_loss,scenes_with_recorded_ego_flag,flagged_modes_retained_top2,flagged_modes_retained_cacr,recoverable_loss_modes_top2,recoverable_loss_modes_cacr,capacity_loss_modes,scenes_flag_set_differs_reference_vs_recorded,confidence_mass_given_up_total_swaps
+CHAR,all,5648,64,5584,0,0.0113,0.0089-0.0144,161,5487,0,783,1138,1202,313,249,2123,362,19.185
+CHAR,excluding_322_label_read,5415,62,5353,0,0.0114,0.0089-0.0146,156,5259,0,770,1117,1179,310,248,2089,357,
+DEV,all,2335,30,2305,0,0.0128,0.0090-0.0183,69,2266,0,336,497,527,132,102,932,133,7.656
+DEV,excluding_322_label_read,2246,29,2217,0,0.0129,0.0090-0.0185,67,2179,0,334,495,524,131,102,928,132,

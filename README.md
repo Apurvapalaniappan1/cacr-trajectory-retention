@@ -1,6 +1,18 @@
 # CACR: keeping conflict-relevant forecasts when only two of six can be kept
 
-> **Status: draft for review.** This is thesis work in progress. Results are descriptive, come from one pretrained forecasting model and two overlapping validation samples, and say nothing about real-world safety. The 5 m rule used here is a centre-distance proximity proxy, not a collision or risk estimate.
+> **Status: draft for review.** This is thesis work in progress. Results come from one pretrained forecasting model and Argoverse 2 validation scenes, and say nothing about real-world safety. The 5 m rule used here is a centre-distance proximity proxy, not a collision or risk estimate.
+
+## The thesis question
+
+**How can conflict-relevant information in the multimodal forecasts of a surrounding vehicle be preserved when only a few trajectories can be kept?**
+
+A forecaster that predicts six futures is only useful downstream if the right ones survive. When a planner or monitor can keep just two of the six, keeping the two most confident modes can silently throw away a lower-confidence mode that passes close to the ego vehicle. This project measures how much is lost that way, how much of it a simple rule can recover, and what that costs. A second, complementary experiment uses the same forecaster to ask a different question: how likely is a vehicle to enter a crossing zone in the next 3 s. Both parts use the same pinned pretrained model.
+
+## Key findings
+
+- **CACR, broader evaluation ([details](docs/cacr-follow-up.md)).** In a descriptive evaluation within Argoverse 2 on 7,983 additional scenes, CACR gained over confidence Top-2 in 64 of 5,648 primary scenes and 30 of 2,335 secondary scenes against the recorded ego path, with no losses. Recoverable selection loss fell from 313 to 249 modes in the primary stratum. About half of the swaps added a mode that was still flagged, but in 18 of the 82 such cases the dropped mode was also flagged, which makes them ties. The original study ([results](docs/results.md)) shows the same pattern: small gains, many of which do not persist when the reference changes.
+- **Crossing-entry probability ([details](docs/crossing-entry.md)).** In a held-out comparison on 224 scenes, with intervals that resample 114 location groups, forecast-based entry probabilities scored a lower Brier score (raw mass 0.0526, mass-only calibration 0.0560) than observed motion alone (0.0939). There is no evidence of Brier improvement from adding three further features (0.0588; paired difference -0.0028, 95 % interval -0.0073 to +0.0013).
+- Both parts use the same pinned forecaster, and neither claims real-world safety.
 
 ## The six-to-two retention problem
 
@@ -22,9 +34,6 @@ The question is how much of the recoverable loss a simple rule can win back, at 
 An interactive viewer shows the idea on a **synthetic scene** (invented numbers, no real driving data) that is built to have the same structure as the real cases studied here.
 
 ![Preview of the interactive CACR viewer (static screenshot)](media/cacr-synthetic-preview.png)
-
-<!-- VIDEO PLACEHOLDER. Replace this comment with the short walkthrough video once it has been uploaded and playback
-     has been verified on GitHub (see media/README.md). Until then the preview image above links to the local viewer. -->
 
 **[Open the interactive CACR demo](https://apurvapalaniappan1.github.io/cacr-trajectory-retention/viewer/cacr_synthetic_demo.html#t=3.0&view=all)**
 
@@ -79,71 +88,84 @@ The plot is written to `quickstart_out/quickstart_plot.png`; a reference copy is
 
 `pyarrow` is listed only because the vendored selector imports a module that reads Argoverse 2 parquet files; the quick start never opens one.
 
+## A second example: crossing-entry probability (synthetic)
+
+The crossing-entry experiment (see below) has its own small synthetic example. It runs the real feature, fitting and scoring code on invented scenes and prints a score table. It uses numpy only.
+
+```bash
+python examples/synthetic_crossing_entry.py
+```
+
+The output is in [`examples/expected_output/crossing_entry_output.txt`](examples/expected_output/crossing_entry_output.txt). Its scores describe the invented scenes only, and must not be compared with the held-out results below.
+
 ## What the evidence shows
 
-The selector was evaluated on saved forecasts from a frozen, pretrained model (VectorNet-style polyline transformer, about 0.92 million parameters) for **Argoverse 2 Motion Forecasting** validation scenes. Two samples are reported **separately**; they overlap in 366 scenes and are never pooled:
+Three results answer one thesis story. The original CACR study and the broader CACR evaluation answer the same two-of-six retention question. The learned crossing-entry experiment uses the same frozen forecaster to answer a complementary probability question. None claims real-world safety.
 
-- **CHAR-R**: 1,000 scenes, representative of the eligible sampling frame (the validation scenes that met the structural eligibility rules of this study). Prevalence-style statements are limited to that frame.
-- **CHAR-E**: 500 scenes, enriched for conflict-relevant scenes. It is **not** representative.
+### 1. Original CACR study: where the loss is, and what CACR recovers
 
-Three strata are never mixed. **OP** is CACR's own flag (3 s, constant-velocity reference), so CACR's gains there are **by construction**, not a finding. **ALT** re-assesses the same frozen selections under a different, stricter definition (6 s horizon, map-following reference where a unique route exists, true footprint clearance of at most 1 m). **REC** re-assesses them against the ego path that was actually recorded, retrospectively and never as an operational reference. The [results page](docs/results.md) has every figure, the glossary and the source tables.
+The selector was first evaluated on saved forecasts from a frozen, pretrained model (VectorNet-style polyline transformer, about 0.92 million parameters) for **Argoverse 2 Motion Forecasting** validation scenes, in two separately reported samples: **CHAR-R** (1,000 scenes, representative of the eligible sampling frame) and **CHAR-E** (500 scenes, enriched, not representative). They overlap in 366 scenes and are never pooled.
 
-### CHAR-R (1,000 scenes, representative of the eligible sampling frame)
+- At K = 2 most of the flagged-mode loss is unavoidable capacity loss. In CHAR-R under the stricter alternative definition, 779 modes are flagged: 250 are retained by Top-2, 390 are capacity loss and 139 are recoverable selection loss.
+- CACR's gain is small. Under the stricter definition macro recall goes from 0.267 (Top-2) to 0.273 (CACR); the larger gain under CACR's own flag is by construction.
+- Against the recorded ego path CACR gains in 7 of 1,000 CHAR-R scenes (27 under its own operating reference) with no losses. Mean minADE at K = 2 is slightly worse (1.840 m Top-2, 1.846 m CACR).
 
-![CHAR-R: flagged modes retained, and lost to capacity or to selection, by budget K](docs/assets/results/CHAR-R/f1_loss_by_k.png)
+All original plots and tables, the glossary and the case studies are on the [results page](docs/results.md).
 
-**Where the loss is (CHAR-R).** At K = 2, under the ALT definition, 779 modes are flagged: 250 are retained by Top-2, 390 are capacity loss (unavoidable) and 139 are recoverable selection loss. Under OP the split is 232 retained, 425 capacity loss and 62 recoverable out of 719. Most of the loss at K = 2 cannot be recovered by any selection; the recoverable part shrinks as K grows.
+### 2. Broader CACR evaluation: a new, larger pool
 
-![CHAR-R: recall of flagged modes by budget K, with CACR and a non-deployable oracle](docs/assets/results/CHAR-R/f2_recall_vs_k.png)
+To check whether the original picture holds beyond the original 1,134 scenes, the unchanged CACR rule was run on **7,983 additional Argoverse 2 validation scenes** that passed CACR's own eligibility rules (5,648 in a primary CHAR stratum and 2,335 in a separate DEV stratum). Against the recorded ego path:
 
-**What CACR recovers (CHAR-R).** Macro recall of flagged modes at K = 2: under ALT, Top-2 0.267, CACR 0.273 (254 against 250 flagged modes retained), a count oracle that uses the labels 0.655. Under OP, Top-2 0.293, CACR 0.423 (by construction), oracle 0.529. The oracle is label-informed and not deployable.
+- CACR gains over Top-2 in **64 of 5,648** primary CHAR scenes (1.1 %) and **30 of 2,335** DEV scenes (1.3 %), with **no losses** in either.
+- Recoverable selection loss falls from 313 to 249 modes in CHAR (about one fifth), at an average confidence cost of about 0.12 per swap.
+- About half of CACR's swaps (82 of 161 in CHAR) add a mode that is still flagged against the recorded ego; once the dropped mode is also flagged, 64 are net gains.
 
-![CHAR-R: scene outcomes of CACR against Top-2 under the operating reference and under the recorded ego](docs/assets/results/CHAR-R/f3_reference_vs_recorded.png)
+Details, definitions and denominators: [`docs/cacr-follow-up.md`](docs/cacr-follow-up.md).
 
-**Does the gain persist? (CHAR-R).** Against Top-2, CACR gains in 27 of 1,000 scenes under its own operating reference (OP), with no losses. Under the recorded ego, 7 stay gains and 20 become ties: the flag defined on a constant-velocity reference often disappears when the reference changes.
+### 3. Learned crossing-entry probability: a complementary question
 
-### CHAR-E (500 scenes, enriched, not representative)
+Instead of choosing two trajectories, this experiment produces **one probability per scene** that the focal vehicle enters a 3 m, map-defined crossing zone within 3 s. The raw entry mass is the sum of confidence the forecaster assigns to predicted paths that enter the zone in that window. On 224 held-out scenes (lower Brier score is better):
 
-![CHAR-E: flagged modes retained, and lost to capacity or to selection, by budget K](docs/assets/results/CHAR-E/f1_loss_by_k.png)
+| Model | Brier score |
+|---|---:|
+| Observed motion only (distance, speed, time to zone) | 0.0939 |
+| Raw entry mass from the forecasts | 0.0526 |
+| Mass-only calibration | 0.0560 |
+| Four-feature model | 0.0588 |
 
-**Where the loss is (CHAR-E).** At K = 2, under ALT, 844 modes are flagged: 269 retained, 442 capacity loss, 133 recoverable. Under OP: 314 retained, 584 capacity loss, 80 recoverable out of 978. The sample is enriched, so these counts are not prevalence estimates.
-
-![CHAR-E: recall of flagged modes by budget K, with CACR and a non-deployable oracle](docs/assets/results/CHAR-E/f2_recall_vs_k.png)
-
-**What CACR recovers (CHAR-E).** Macro recall at K = 2: under ALT, Top-2 0.280, CACR 0.288, oracle 0.621. Under OP, Top-2 0.289, CACR 0.404 (by construction), oracle 0.514.
-
-![CHAR-E: scene outcomes of CACR against Top-2 under the operating reference and under the recorded ego](docs/assets/results/CHAR-E/f3_reference_vs_recorded.png)
-
-**Does the gain persist? (CHAR-E).** CACR gains in 33 of 500 scenes under OP; under the recorded ego 11 stay gains and 22 become ties. One loss appears under the ALT definition on this sample (see the results page).
+The forecasts carry information beyond observed motion, and the extra features added no measurable Brier gain over mass-only calibration. Details, caveats and the paired comparison: [`docs/crossing-entry.md`](docs/crossing-entry.md).
 
 ### Reading these results
 
-- CACR's gains are small and many do not persist when the reference changes. Accuracy changes are slightly adverse on average (mean minADE at K = 2: Top-2 1.840 m, CACR 1.846 m on CHAR-R).
-- The comparison is descriptive, not inferential, and the thresholds (5 m, 3 s and 6 s horizons) were fixed beforehand and not tuned.
-- Because later method design is informed by these results, CHAR is no longer independent confirmatory data for that method.
-- One real-scene walkthrough and two further case studies, including a 6 s variant that is **exploratory**, are described on the [results page](docs/results.md).
+- CACR's gains are small and many do not persist when the reference changes. The broader evaluation agrees with the original study on this.
+- The CACR evaluations are descriptive within the acquired Argoverse 2 scenes, with scene-level intervals. The crossing-entry comparison is a held-out one, with intervals over location groups. Thresholds (5 m, 3 s and 6 s horizons, 3 m zone) were fixed beforehand and not tuned.
+- Because later method design is informed by the original CHAR results, CHAR is no longer independent confirmatory data for that method.
+- Findings are scoped to the Argoverse 2 scenes that were acquired and screened, from one forecasting model.
 
 ## Full-study runbook and provenance
 
-The quick start above is runnable by itself and is all this repository runs. The full pipeline (frozen-model inference on the 1,134 characterization scenes, geometry, retention, retrospective evaluation and reports) lives in a separate research codebase and needs Argoverse 2 scenes and the model checkpoint. [`docs/reproduction.md`](docs/reproduction.md) records the pinned revision, the AM1 correction, the environment, the stage commands, the expected outputs and the verification steps, and marks what was tested from a clean clone and what was not.
+The two synthetic examples and the tests are the only things this repository runs. The full pipelines (frozen-model inference, geometry, retention, retrospective evaluation, the broader CACR evaluation and the crossing-entry experiment) were run in a separate research checkout and need Argoverse 2 scenes, the pinned model checkpoint and frozen manifests. [`docs/reproduction.md`](docs/reproduction.md) states exactly what runs from this clone, what was executed in the research checkout, what each needs, and which checks were repeated.
 
 ## Repository layout
 
 ```text
-src/thesis_safety/     vendored CACR selector and its helpers (byte-identical to the research code; see VENDORED.md)
-examples/              synthetic scene, quick start, viewer builder, expected output
+src/thesis_safety/     vendored research code, byte-identical to the research checkout (see VENDORED.md): CACR selector and helpers,
+                       and the crossing-entry feature, fitting and scoring modules (entry_*.py, numpy only)
+examples/              synthetic scene, CACR quick start, viewer builder, synthetic crossing-entry example, expected output
 viewer/                viewer template and the generated synthetic-scene viewer (single HTML file)
-media/                 preview image and the place for the walkthrough video
-docs/results.md        all result figures, glossary, source-table inventory, case studies
-docs/data/             aggregate source tables behind the figures (CSV)
-docs/reproduction.md   full-study runbook and provenance
-tests/                 tests for the quick start
+media/                 preview image for the demo
+docs/results.md        original CACR evaluation: all result figures, glossary, source-table inventory, case studies
+docs/cacr-follow-up.md broader CACR evaluation on 7,983 additional scenes
+docs/crossing-entry.md learned crossing-entry probability experiment
+docs/data/             aggregate source tables behind the figures and reports (CSV)
+docs/reproduction.md   what runs here, what ran in the research checkout, and what each needs
+tests/                 tests for the examples
 LICENSE                MIT licence for this repository's own code only (scope in NOTICE.md)
 NOTICE.md              attribution, licence scope and third-party terms
 ```
 
 ## Data, model and licensing
 
-- **Argoverse 2 Motion Forecasting** is released by Argo AI under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use, attribution, share-alike). This repository contains **no Argoverse 2 data**: no scenes, maps or trajectories. The figures and tables here are aggregate statistics computed from them. Please read `NOTICE.md`.
+- **Argoverse 2 Motion Forecasting** is released by Argo AI under [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) (non-commercial use, attribution, share-alike). This repository contains **no Argoverse 2 data**: no scenes, maps or trajectories. The figures and tables here are aggregate statistics computed from them; no scenario identifiers, per-scene predictions or labels are included. Please read `NOTICE.md`.
 - The forecasting model and weights come from a third-party repository (code under the MIT licence; the weights are shared for research and educational use under non-commercial terms). Neither is included here.
-- **This repository's own code** (`examples/`, `tests/`, `viewer/`, the vendored selector in `src/thesis_safety/`) is under the [MIT License](LICENSE), © 2026 Apurva Palaniappan. **MIT does not apply to the whole repository.** It does not cover the dataset-derived figures and tables (`docs/assets/results/`, `docs/data/`), which keep the Argoverse 2 CC BY-NC-SA 4.0 terms and attribution, or any upstream material. The README and `docs/*.md` text are not covered by this grant; no separate licence for the prose has been chosen yet. See `NOTICE.md`.
+- **This repository's own code** (`examples/`, `tests/`, `viewer/`, the vendored research code in `src/thesis_safety/`) is under the [MIT License](LICENSE), © 2026 Apurva Palaniappan. **MIT does not apply to the whole repository.** It does not cover the dataset-derived figures and tables (`docs/assets/results/`, `docs/data/`), which keep the Argoverse 2 CC BY-NC-SA 4.0 terms and attribution, or any upstream material. The README and `docs/*.md` text are not covered by this grant; no separate licence for the prose has been chosen yet. See `NOTICE.md`.

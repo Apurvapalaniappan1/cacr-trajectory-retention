@@ -1,0 +1,11 @@
+item,value
+feasibility pilot scenes (descriptive only),13
+candidate pool downloaded,9021
+frozen split: development scenes,126
+frozen split: held-out scenes,224
+development entries / non-entries,44 / 82
+held-out entries / non-entries,70 / 154
+held-out location groups,114
+held-out scenes with raw mass exactly 0 or 1,162
+3 s yes/no rule: agrees with outcome,196 of 224
+3 s yes/no rule: true yes / true no / false yes / false no,55 / 141 / 13 / 15

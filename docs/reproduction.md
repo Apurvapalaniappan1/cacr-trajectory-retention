@@ -1,8 +1,54 @@
 # Full-study runbook and provenance
 
-The public quick start is runnable by itself and is the only thing this repository runs. Everything below is a **runbook and provenance record**: it is not runnable from this repository, and becomes runnable only when the reader has the research checkout, the run configurations, the manifests, the Argoverse 2 scenes and the model weights. The full study was run in a separate research codebase that is **not included here**. This page records what is needed to reproduce the study, what was executed, and what has and has not been re-checked.
+This page separates three things: what **runs from this clone**, what was **executed in the research checkout** (and is recorded, not repeated here), and what **anyone repeating the full work must obtain**. Only the first section runs from this repository alone.
 
-> Location of the research codebase: **to be filled in by the maintainer before publication.** The revision below must be obtainable by readers for these notes to be usable.
+## What runs from this clone
+
+| Command | What it does | Needs |
+|---|---|---|
+| `python examples/synthetic_quickstart.py --out quickstart_out` | runs the real CACR selector on an invented scene, checks the result, writes a plot | numpy, matplotlib, pyarrow (see `requirements.txt`) |
+| `python examples/build_synthetic_viewer.py` | rebuilds the interactive demo from the selector | same |
+| `python examples/synthetic_crossing_entry.py` | runs the real crossing-entry feature, fitting and scoring code on **invented** scenes and prints a score table | numpy only |
+| `python -m pytest -q` | tests for the examples and the vendored entry modules | `requirements-dev.txt` |
+
+The crossing-entry example uses synthetic data. Its scores (see `examples/expected_output/crossing_entry_output.txt`) describe invented scenes and must not be read against the held-out Argoverse 2 results in [crossing-entry.md](crossing-entry.md). The example covers feature construction (`entry_features.py`), fitting (`entry_models.py`) and scoring (`entry_evaluate.py`). It does **not** cover the parts that need real data: zone detection from the map, spatial splitting, forecasting with the pretrained model, and label reading.
+
+## What was executed in the research checkout
+
+The three studies were run in a separate research checkout (a local Git repository; Ubuntu 22.04, CPU only):
+
+| Study | Reported in | Status |
+|---|---|---|
+| Original CACR evaluation (1,134 scenes, stages S0 to S7 below) | [results.md](results.md) | executed at the pinned revision below |
+| Broader CACR evaluation (7,983 scenes) | [cacr-follow-up.md](cacr-follow-up.md) | executed in the research checkout as a sequence of scripts: pool audit, structural check of the future records (S07, flags only), manifests, run configurations, forecasting, parity check against the original forecasts, frozen selection, recorded-ego reassessment. Selections were **frozen and checksummed before the recorded-ego reassessment**. S07 is distinct from the earlier focal-future reads on 322 tagged scenes, which the crossing-entry experiment made to build its labels; those scenes are reported with and without |
+| Crossing-entry experiment (protocol v4) | [crossing-entry.md](crossing-entry.md) | executed through a staged pipeline (acquire, screen, forecast-dev, label-dev, fit, label-test, evaluate), each stage with its own authorization file. Frozen models and held-out predictions were checksummed before the held-out labels were opened |
+
+None of these runs was repeated from this repository, and none can be run from it.
+
+**What is public and what is not.** The full research code is **outside this public repository**, and it has not been verified as publicly available (an unauthenticated request for its configured remote returned "not found"). This repository contains only the CACR selector and its helpers and the three crossing-entry feature, fitting and scoring modules, byte-identical to the research code (see `VENDORED.md`).
+
+**Committed and untracked parts of the research code.** When this update was prepared (research HEAD `e44e032`):
+
+- **Committed:** the crossing-entry stage runner (`scripts/t004_entry_pipeline.py`) and the crossing-entry modules (`entry_acquire`, `entry_screen`, `entry_split`, `entry_zone`, `entry_forecast`, `entry_labels`, `entry_features`, `entry_models`, `entry_evaluate`), with their tests.
+- **Untracked or modified in the working tree:** the supporting crossing-entry scripts (bulk acquisition, zone and targeted screens, preflight, audits, checkpointing), the route-ambiguity module, **all of the broader CACR evaluation scripts** (pool audit, S07 check, manifests, configurations, parity check, selection, recorded-ego evaluation) and their routing module, and a modified shared forecasting batch runner.
+
+**Consequence for reproduction.** Reproducing the two newer runs requires the **matching research working-tree snapshot** (committed files plus these untracked and modified ones), **as well as** the frozen inputs listed below. The committed history alone is not enough. No arrangement for sharing the research code has been confirmed.
+
+## What a full re-run needs
+
+1. **Argoverse 2 Motion Forecasting validation scenes** (`scenario_<id>.parquet` and `log_map_archive_<id>.json`), under CC BY-NC-SA 4.0: the 1,134 scenes of the original study, plus 9,021 additional candidates for the broader CACR evaluation and the crossing-entry experiment. Do not download the full dataset.
+2. **The pinned checkpoint** `s3_full.pt` (sha256 below) and the upstream model code at the pinned commit.
+3. **Frozen manifests**: scene lists, splits, exposure records and run configurations. They contain scenario identifiers and are **not published** here.
+4. The research code at the pinned revisions, and for the two newer runs the matching working-tree snapshot described above.
+
+Per-scene predictions, labels and scenario identifiers are likewise not published. The aggregate tables in `docs/data/` are the shareable evidence:
+
+| Folder | Contents |
+|---|---|
+| [`docs/data/cacr-follow-up/`](data/cacr-follow-up/) | pool accounting, per-swap outcomes, full-stratum outcomes, confidence cost |
+| [`docs/data/crossing-entry/`](data/crossing-entry/) | held-out scores, paired comparisons, sub-group scores, population counts |
+
+The rest of this page is the runbook for the **original** CACR study. It is a record, not something to run from here.
 
 ## What was tested, and where
 
@@ -17,7 +63,7 @@ The public quick start is runnable by itself and is the only thing this reposito
 |---|---|
 | Quick start: `python examples/synthetic_quickstart.py` runs, checks its result and writes the plot | [T] |
 | Viewer builder: `python examples/build_synthetic_viewer.py` | [T] |
-| Test suite in this repository (`python -m pytest -q`) | [T] |
+| Test suite in this repository (`python -m pytest -q`) | [T] (re-run for this update, 2026-12-12; see below) |
 | Vendored selector files are byte-identical to the research codebase at the pinned revision (`VENDORED_SHA256.txt`) | [V] |
 | Stages S0 to S7 below on the 1,134 characterization scenes | [R] |
 | Reproducibility audit (50 checks) and the second-process `--verify` re-derivations of S4, S5 and S7 | [R] |
@@ -58,7 +104,7 @@ Ubuntu 22.04, Intel Core i5-10300H, about 8 GB RAM, no GPU used for the study ru
 pip install --no-deps torch==2.15.0+cpu --index-url https://download.pytorch.org/whl/cpu
 ```
 
-The environment for this repository's quick start is separate and much smaller (`requirements.txt`); the tested versions are in `requirements-tested-py310.txt` and `requirements-tested-py312.txt`.
+The environment for this repository's examples is separate and much smaller (`requirements.txt`); the tested versions are in `requirements-tested-py310.txt` and `requirements-tested-py312.txt`.
 
 ## Inputs you must obtain
 
@@ -99,3 +145,18 @@ Each stage gets **one** ledger entry: `scripts/t004_stage_ledger.py append --led
 ## What this repository adds to the reproduction
 
 The vendored files in `src/thesis_safety/` are the CACR selector and its helpers exactly as used in S5. You can check a result for any single scene without the full pipeline: give `select()` the six ego-frame trajectories, the six confidences and the 50 observed ego positions, and compare with the frozen selection for that scene.
+
+## Checks made for this update (2026-12-12)
+
+| Check | Result |
+|---|---|
+| Copy of this clone (no `.git`), clean virtual environments from `requirements-tested-py310.txt` (Python 3.10.12) and `requirements-tested-py312.txt` (Python 3.12.16): `python examples/synthetic_quickstart.py --out quickstart_out` | ran; output identical to `examples/expected_output/quickstart_output.txt` on both |
+| Same environments: `python examples/synthetic_crossing_entry.py` | ran; output identical to `examples/expected_output/crossing_entry_output.txt` on both. Also ran in a virtual environment holding numpy only |
+| Same environments: `python -m pytest -q` | 9 passed on both (4 existing tests, 5 new) |
+| `sha256sum -c VENDORED_SHA256.txt` | all nine vendored files OK |
+| Headline numbers on the follow-up and crossing-entry pages | compared with the study's final summary files (recorded-ego summary, held-out evaluation file, pool audit); all matched |
+| Relative links and images in `README.md`, `NOTICE.md`, `VENDORED.md` and `docs/*.md` | all targets exist |
+
+A later documentation pass re-checked all relative links (all targets exist) and whitespace (`git diff --check`, and the same check on the new files, clean), and opened the hosted demo link in a headless Firefox: it loaded at **3.0 s** with **All six forecasts** selected.
+
+Not repeated: the Argoverse 2 pipelines and any model inference. The offline download was checked only for HTTP 200.

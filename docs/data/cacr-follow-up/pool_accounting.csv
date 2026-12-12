@@ -1,0 +1,11 @@
+step,all,CHAR_primary,DEV_secondary
+candidates acquired and present locally,9021,6423,2598
+fail S03 (focal agent not a vehicle),1038,775,263
+"pass every observed-data eligibility check (S01-S06, S08-A)",7983,5648,2335
+of which inside the relaxed crossing-entry subset (not used as a filter),323,234,89
+of which outside the relaxed crossing-entry subset,7660,5414,2246
+"overlap with the original 1,134 CHAR scenes",0,0,0
+structural future check (S07): eligible,7983,5648,2335
+structural future check (S07): ineligible,0,0,0
+recorded-ego window available (t = 50-79),7983,5648,2335
+recorded-ego window unavailable,0,0,0

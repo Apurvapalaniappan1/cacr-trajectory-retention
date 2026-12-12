@@ -1,0 +1,13 @@
+SYNTHETIC EXAMPLE (invented scenes, no real data; not the AV2 results)
+development: 200 scenes, 36 entries | test: 300 scenes, 51 entries
+
+model       description              Brier   log loss  AUROC   (lower Brier and log loss are better)
+B           observed motion          0.0456  0.148     0.977
+M1          raw entry mass           0.0672  0.487     0.931
+M2          mass-only calibration    0.0648  0.228     0.929
+M3          four-feature model       0.0708  0.232     0.934
+prevalence  constant prevalence      0.1412  0.456     0.500
+
+Brier(M2) - Brier(M3), positive favours the four-feature model: -0.0060  95% interval over 58 location groups [-0.0095, -0.0028]
+
+checks passed (synthetic data: these numbers do not describe real driving)

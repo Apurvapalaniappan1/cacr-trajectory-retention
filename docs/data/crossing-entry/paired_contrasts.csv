@@ -1,0 +1,4 @@
+contrast,meaning,difference,ci95_low,ci95_high,scenes,location_groups
+B_minus_M2,Brier(B) - Brier(M2): positive favours calibrated forecast mass,0.0379,0.0188,0.0570,224,114
+M1_minus_M2,Brier(M1) - Brier(M2): positive favours mass-only calibration,-0.0034,-0.0159,0.0092,224,114
+M2_minus_M3,Brier(M2) - Brier(M3): positive favours four-feature model (primary),-0.0028,-0.0073,0.0013,224,114
