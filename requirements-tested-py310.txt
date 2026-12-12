@@ -1,4 +1,4 @@
-# Tested in a fresh clone, clean virtual environment, Python 3.10.12 (system interpreter), 2026-12-04. Output identical to the Python 3.12 run.
+# Tested in a fresh clone, clean virtual environment, Python 3.10.12 (system interpreter), Output identical to the Python 3.12 run.
 contourpy==1.3.2
 cycler==0.12.1
 exceptiongroup==1.3.2
