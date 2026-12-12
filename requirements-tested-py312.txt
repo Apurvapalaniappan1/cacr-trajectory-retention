@@ -1,4 +1,4 @@
-# Tested in a fresh clone, clean virtual environment, Python 3.12.16, 2026-12-04.
+# Tested in a fresh clone, clean virtual environment, Python 3.12.16.
 contourpy==1.4.0
 cycler==0.12.1
 fonttools==4.69.1
